@@ -18,6 +18,7 @@ import ConfirmarFinalizarPanel from '@/app/components/sesion/ConfirmarFinalizarP
 import { resumirSesion } from '@/lib/utils/resumen-sesion'
 import { reproducirBeep } from '@/lib/utils/audio'
 import { formatearPrescripcion, rangoDeSerie } from '@/lib/utils/rangos-series'
+import { sugerirProgresion } from '@/lib/coach/progresion'
 import { trackEvent } from '@/lib/analytics'
 import { useTiempoTranscurrido } from '@/lib/hooks/useTiempoTranscurrido'
 import { formatearTiempo } from '@/lib/utils/tiempo'
@@ -25,6 +26,7 @@ import BandaDescanso from '@/app/components/sesion/BandaDescanso'
 import {
   estadoEjercicio,
   formatearUltimaVez,
+  textoSugerencia,
   indiceEjercicioActual,
   seriesHechas,
 } from '@/lib/utils/sesion-activa'
@@ -459,7 +461,10 @@ export default function SesionActivaPage() {
             const esActual = i === indiceActual
             const abierto = esActual || abiertos.has(ej.rutina_ejercicio_id)
             const estado = estadoEjercicio(ej)
-            const ultimaVez = formatearUltimaVez(ej.ultima_serie)
+            const ultimaVez = formatearUltimaVez(ej.ultimas_series)
+            // Peso a usar según la doble progresión, calculado con la última vez
+            const sugerencia = sugerirProgresion(ej.ultimas_series, ej.repeticiones_rutina, ej.series_rutina)
+            const consejo = textoSugerencia(sugerencia)
 
             if (!abierto) {
               return (
@@ -516,6 +521,14 @@ export default function SesionActivaPage() {
                       {' · '}
                       {formatearPrescripcion(ej.series_rutina, ej.repeticiones_rutina)}
                     </p>
+                    {consejo && (
+                      <p className={`mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold rounded-lg px-2 py-1 ${
+                        sugerencia.accion === 'subir' ? 'bg-yellow-100 text-yellow-900' : 'bg-slate-100 text-slate-800'
+                      }`}>
+                        <span aria-hidden="true">{sugerencia.accion === 'subir' ? '↑' : '→'}</span>
+                        {consejo}
+                      </p>
+                    )}
                   </div>
                   {!esActual && (
                     <button
@@ -547,8 +560,9 @@ export default function SesionActivaPage() {
                       key={serie.id}
                       numSerie={serie.numero_serie}
                       serieId={serie.id}
-                      pesoPrevio={ej.ultima_serie?.peso_kg ?? null}
-                      repsPrevias={ej.ultima_serie?.repeticiones ?? null}
+                      // De guía: el peso sugerido y las reps de esa misma serie la vez anterior
+                      pesoPrevio={sugerencia.pesoSugerido ?? ej.ultimas_series[serie.numero_serie - 1]?.peso_kg ?? null}
+                      repsPrevias={ej.ultimas_series[serie.numero_serie - 1]?.repeticiones ?? ej.ultimas_series.at(-1)?.repeticiones ?? null}
                       rangoObjetivo={rangoDeSerie(ej.repeticiones_rutina, serie.numero_serie)}
                       pesoActual={serie.peso_kg}
                       repsActual={serie.repeticiones}
