@@ -31,6 +31,7 @@ import {
   indiceEjercicioActual,
   seriesHechas,
 } from '@/lib/utils/sesion-activa'
+import { capitalizar } from '@/lib/utils/texto'
 
 // Duración del descanso automático: la última elegida en el panel, por navegador
 const CLAVE_DESCANSO = 'gymlogic:descanso-segundos'
@@ -487,7 +488,7 @@ export default function SesionActivaPage() {
                     <span className="w-6 h-6 rounded-full border-2 border-slate-300 flex-shrink-0" aria-hidden="true" />
                   )}
                   <span className="flex-1 min-w-0 font-semibold text-slate-900 break-words">
-                    {ej.nombre}
+                    {capitalizar(ej.nombre)}
                     <span className="sr-only">{estado === 'completo' ? ', completo' : estado === 'empezado' ? ', empezado' : ''}</span>
                   </span>
                   <span className="text-sm text-slate-600 tabular-nums flex-shrink-0">
@@ -504,7 +505,7 @@ export default function SesionActivaPage() {
               <section
                 key={ej.rutina_ejercicio_id}
                 id={`ej-${ej.rutina_ejercicio_id}`}
-                aria-label={ej.nombre}
+                aria-label={capitalizar(ej.nombre)}
                 className={`scroll-mt-40 bg-white rounded-2xl p-4 shadow-sm ${
                   esActual ? 'border-2 border-neutral-900' : 'border border-slate-200'
                 }`}
@@ -516,7 +517,7 @@ export default function SesionActivaPage() {
                         Ahora · {i + 1} de {sesion.ejercicios.length}
                       </p>
                     )}
-                    <h2 className="text-lg font-bold text-slate-900 leading-snug break-words">{ej.nombre}</h2>
+                    <h2 className="text-lg font-bold text-slate-900 leading-snug break-words">{capitalizar(ej.nombre)}</h2>
                     <p className="text-sm text-slate-600 mt-0.5">
                       {ultimaVez ? `Última vez: ${ultimaVez}` : 'Primera vez con este ejercicio'}
                       {' · '}
@@ -536,7 +537,7 @@ export default function SesionActivaPage() {
                       type="button"
                       onClick={() => alternarAbierto(ej.rutina_ejercicio_id)}
                       aria-expanded={true}
-                      aria-label={`Plegar ${ej.nombre}`}
+                      aria-label={`Plegar ${capitalizar(ej.nombre)}`}
                       className="w-11 h-11 -mr-2 -mt-1 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 flex-shrink-0"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

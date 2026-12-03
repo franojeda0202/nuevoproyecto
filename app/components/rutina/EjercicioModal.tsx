@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { EjercicioEditable, Ejercicio } from '@/lib/types/database'
 import { useEjerciciosPool } from '@/lib/hooks'
 import { validarRangos } from '@/lib/utils/rangos-series'
+import { capitalizar } from '@/lib/utils/texto'
 
 interface EjercicioModalProps {
   isOpen: boolean
@@ -201,7 +202,7 @@ export default function EjercicioModal({
               <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-200">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-semibold text-gray-900">{ejercicioSeleccionado.nombre}</p>
+                    <p className="font-semibold text-gray-900">{capitalizar(ejercicioSeleccionado.nombre)}</p>
                     <div className="flex gap-2 mt-2">
                       <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">
                         {ejercicioSeleccionado.segmento}
@@ -262,7 +263,7 @@ export default function EjercicioModal({
                           ej.id === ejercicioId ? 'bg-yellow-50' : ''
                         }`}
                       >
-                        <p className="font-medium text-gray-900">{ej.nombre}</p>
+                        <p className="font-medium text-gray-900">{capitalizar(ej.nombre)}</p>
                         <div className="flex gap-2 mt-1">
                           <span className="text-xs text-gray-500">{ej.grupo_muscular}</span>
                           <span className="text-xs text-gray-400">•</span>

@@ -3,6 +3,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { EjercicioEditable } from '@/lib/types/database'
+import { capitalizar } from '@/lib/utils/texto'
 
 interface EjercicioRowProps {
   ejercicio: EjercicioEditable
@@ -76,7 +77,7 @@ export default function EjercicioRow({
         </div>
       </td>
       <td className="px-4 py-3">
-        <p className="font-medium text-gray-900">{ejercicio.ejercicio.nombre}</p>
+        <p className="font-medium text-gray-900">{capitalizar(ejercicio.ejercicio.nombre)}</p>
       </td>
       <td className="px-4 py-3 text-center">
         <span className="font-semibold text-gray-900">{ejercicio.series}</span>
@@ -163,14 +164,14 @@ export function EjercicioRowMobile({
           </button>
           <span className="text-xs text-slate-500 select-none flex-shrink-0 pt-1">{index}.</span>
           {/* Sin truncate: en el celular cortaba "jalón al pecho en…" y no se sabía qué ejercicio era */}
-          <p className="font-semibold text-gray-900 break-words leading-snug">{ejercicio.ejercicio.nombre}</p>
+          <p className="font-semibold text-gray-900 break-words leading-snug">{capitalizar(ejercicio.ejercicio.nombre)}</p>
         </div>
 
         <div className="flex gap-1 flex-shrink-0">
           <button
             type="button"
             onClick={() => onEdit(ejercicio)}
-            aria-label={`Editar ${ejercicio.ejercicio.nombre}`}
+            aria-label={`Editar ${capitalizar(ejercicio.ejercicio.nombre)}`}
             className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-yellow-700 hover:bg-yellow-50 rounded-lg transition-all duration-200"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -180,7 +181,7 @@ export function EjercicioRowMobile({
           <button
             type="button"
             onClick={() => onDelete(ejercicio)}
-            aria-label={`Borrar ${ejercicio.ejercicio.nombre}`}
+            aria-label={`Borrar ${capitalizar(ejercicio.ejercicio.nombre)}`}
             className="w-11 h-11 flex items-center justify-center text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

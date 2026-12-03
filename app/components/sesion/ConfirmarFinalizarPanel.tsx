@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { ResumenSesion, formatearDuracion } from '@/lib/utils/resumen-sesion'
 import { ProgresoSesion } from '@/lib/utils/progreso'
+import { capitalizar } from '@/lib/utils/texto'
 
 interface ConfirmarFinalizarPanelProps {
   isOpen: boolean
@@ -104,7 +105,7 @@ export default function ConfirmarFinalizarPanel({
               <ul className="mt-1 text-sm text-orange-900 space-y-0.5">
                 {resumen.incompletos.map((ej) => (
                   <li key={ej.nombre}>
-                    {ej.nombre}: {ej.hechas} de {ej.total}
+                    {capitalizar(ej.nombre)}: {ej.hechas} de {ej.total}
                   </li>
                 ))}
               </ul>
@@ -124,7 +125,7 @@ export default function ConfirmarFinalizarPanel({
                   {progreso.mejoraron.map((nombre) => (
                     <li key={nombre}>
                       <span className="text-yellow-400" aria-hidden="true">↑ </span>
-                      {nombre}
+                      {capitalizar(nombre)}
                     </li>
                   ))}
                 </ul>

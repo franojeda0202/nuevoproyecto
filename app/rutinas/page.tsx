@@ -35,6 +35,7 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from '@dnd-kit/sortable'
+import { capitalizar } from '@/lib/utils/texto'
 
 interface RutinaData {
   rutina: { id: string; nombre: string }
@@ -710,7 +711,7 @@ export default function RutinasPage() {
                 ¿Estás seguro que deseas eliminar este ejercicio?
               </p>
               <p className="text-sm font-medium text-gray-900 bg-gray-50 rounded-lg px-3 py-2 mb-6">
-                {deleteConfirm.ejercicio.ejercicio.nombre}
+                {capitalizar(deleteConfirm.ejercicio.ejercicio.nombre)}
               </p>
               
               <div className="flex gap-3">
