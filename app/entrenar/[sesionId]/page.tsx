@@ -560,9 +560,7 @@ export default function SesionActivaPage() {
                       key={serie.id}
                       numSerie={serie.numero_serie}
                       serieId={serie.id}
-                      // De guía: el peso sugerido y las reps de esa misma serie la vez anterior
-                      pesoPrevio={sugerencia.pesoSugerido ?? ej.ultimas_series[serie.numero_serie - 1]?.peso_kg ?? null}
-                      repsPrevias={ej.ultimas_series[serie.numero_serie - 1]?.repeticiones ?? ej.ultimas_series.at(-1)?.repeticiones ?? null}
+                      anterior={ej.ultimas_series[serie.numero_serie - 1] ?? null}
                       rangoObjetivo={rangoDeSerie(ej.repeticiones_rutina, serie.numero_serie)}
                       pesoActual={serie.peso_kg}
                       repsActual={serie.repeticiones}
