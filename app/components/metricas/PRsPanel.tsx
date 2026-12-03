@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PRejercicioDisplay, EjercicioRutinaActiva } from '@/lib/types/database'
+import { capitalizar } from '@/lib/utils/texto'
 
 interface PRsPanelProps {
   prs: PRejercicioDisplay[]
@@ -86,7 +87,7 @@ export default function PRsPanel({
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-sm text-slate-700 truncate">{pr.nombre}</span>
+                  <span className="text-sm text-slate-700 truncate">{capitalizar(pr.nombre)}</span>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <span className="text-sm font-bold text-yellow-600">
@@ -97,7 +98,7 @@ export default function PRsPanel({
                       type="button"
                       onClick={() => handleQuitar(pr.ejercicioId)}
                       className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-red-500 transition-colors text-xs"
-                      aria-label={`Quitar ${pr.nombre}`}
+                      aria-label={`Quitar ${capitalizar(pr.nombre)}`}
                     >
                       ×
                     </button>
@@ -119,7 +120,7 @@ export default function PRsPanel({
                     onClick={() => handleAgregar(ej.ejercicioId)}
                     className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-yellow-50 hover:text-slate-900 rounded-lg transition-colors"
                   >
-                    {ej.nombre}
+                    {capitalizar(ej.nombre)}
                   </button>
                 ))}
               </div>

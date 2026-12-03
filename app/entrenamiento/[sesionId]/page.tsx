@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/hooks'
 import { obtenerDetalleSesion } from '@/lib/services/sesion-service'
 import { SesionDetalle } from '@/lib/types/database'
 import AppLayout from '@/app/components/AppLayout'
+import { capitalizar } from '@/lib/utils/texto'
 
 // "Martes, 17 de marzo de 2026": mayúscula solo al principio. Con la clase
 // `capitalize` quedaba "Martes, 17 De Marzo De 2026".
@@ -106,7 +107,7 @@ export default function DetalleSesionPage() {
                 key={ejIdx}
                 className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"
               >
-                <h3 className="font-bold text-slate-900 mb-3">{ej.nombre}</h3>
+                <h3 className="font-bold text-slate-900 mb-3">{capitalizar(ej.nombre)}</h3>
 
                 {/* Headers de columnas */}
                 <div className="flex items-center gap-2 px-3 mb-2">

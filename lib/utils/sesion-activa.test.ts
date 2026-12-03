@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estadoEjercicio, formatearUltimaVez, indiceEjercicioActual, seriesHechas } from './sesion-activa'
+import { estadoEjercicio, formatearUltimaVez, indiceEjercicioActual, seriesHechas, textoSugerencia } from './sesion-activa'
 
 const ej = (...completadas: boolean[]) => ({ series: completadas.map((completada) => ({ completada })) })
 
@@ -33,15 +33,35 @@ describe('seriesHechas', () => {
 })
 
 describe('formatearUltimaVez', () => {
-  it('peso y reps, con coma decimal', () => {
-    expect(formatearUltimaVez({ peso_kg: 72.5, repeticiones: 8 })).toBe('72,5 kg × 8')
+  it('mismo peso: el peso una vez y las reps de cada serie', () => {
+    expect(formatearUltimaVez([
+      { peso_kg: 60, repeticiones: 11 },
+      { peso_kg: 60, repeticiones: 11 },
+      { peso_kg: 60, repeticiones: 10 },
+    ])).toBe('60 kg × 11 · 11 · 10')
   })
-  it('solo uno de los dos', () => {
-    expect(formatearUltimaVez({ peso_kg: 70, repeticiones: null })).toBe('70 kg')
-    expect(formatearUltimaVez({ peso_kg: null, repeticiones: 12 })).toBe('12 reps')
+  it('pesos distintos, con coma decimal', () => {
+    expect(formatearUltimaVez([
+      { peso_kg: 60, repeticiones: 11 },
+      { peso_kg: 62.5, repeticiones: 9 },
+    ])).toBe('60 kg × 11 · 62,5 kg × 9')
+  })
+  it('datos a medias', () => {
+    expect(formatearUltimaVez([{ peso_kg: 70, repeticiones: null }])).toBe('70 kg')
+    expect(formatearUltimaVez([{ peso_kg: null, repeticiones: 12 }])).toBe('12 reps')
   })
   it('sin dato', () => {
-    expect(formatearUltimaVez(null)).toBeNull()
-    expect(formatearUltimaVez({ peso_kg: null, repeticiones: null })).toBeNull()
+    expect(formatearUltimaVez([])).toBeNull()
+    expect(formatearUltimaVez([{ peso_kg: null, repeticiones: null }])).toBeNull()
+  })
+})
+
+describe('textoSugerencia', () => {
+  it('subir y mantener', () => {
+    expect(textoSugerencia({ accion: 'subir', pesoSugerido: 62.5 })).toBe('Subí a 62,5 kg: llegaste al tope en todas')
+    expect(textoSugerencia({ accion: 'mantener', pesoSugerido: 70 })).toBe('Mantené 70 kg y buscá más reps')
+  })
+  it('sin datos', () => {
+    expect(textoSugerencia({ accion: 'sin_datos', pesoSugerido: null })).toBeNull()
   })
 })

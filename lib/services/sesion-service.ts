@@ -285,7 +285,7 @@ export async function obtenerSesionActiva(
     // aunque se haya cambiado de rutina.
     // Se mira solo en las últimas 30 sesiones terminadas: con ~25 series por
     // sesión queda lejos del tope de 1000 filas de Supabase.
-    const prefillPorEjercicio: Record<string, { peso_kg: number | null; repeticiones: number | null }> = {}
+    const ultimasPorEjercicio: Record<string, Array<{ peso_kg: number | null; repeticiones: number | null }>> = {}
     const ejercicioIds = [...new Set(ejercicios.map((ej) => ej.ejercicio_id as string))]
 
     const { data: recientes } = await supabase
@@ -306,16 +306,19 @@ export async function obtenerSesionActiva(
         .in('rutina_ejercicios.ejercicio_id', ejercicioIds)
         .eq('completada', true)
 
-      // La sesión más reciente gana; dentro de ella, la serie de número más bajo
+      // De cada ejercicio, todas las series de la sesión más reciente en que
+      // aparece, en orden: la regla de progresión necesita la sesión entera
       const ordenadas = (anteriores ?? []).slice().sort((a, b) =>
         (ordenSesion.get(a.sesion_id) ?? 99) - (ordenSesion.get(b.sesion_id) ?? 99) ||
         a.numero_serie - b.numero_serie
       )
+      const sesionElegida: Record<string, string> = {}
       for (const fila of ordenadas) {
         const ejercicioId = (fila.rutina_ejercicios as unknown as { ejercicio_id: string } | null)?.ejercicio_id
-        if (ejercicioId && !prefillPorEjercicio[ejercicioId]) {
-          prefillPorEjercicio[ejercicioId] = { peso_kg: fila.peso_kg, repeticiones: fila.repeticiones }
-        }
+        if (!ejercicioId) continue
+        sesionElegida[ejercicioId] ??= fila.sesion_id
+        if (sesionElegida[ejercicioId] !== fila.sesion_id) continue
+        ;(ultimasPorEjercicio[ejercicioId] ??= []).push({ peso_kg: fila.peso_kg, repeticiones: fila.repeticiones })
       }
     }
 
@@ -342,7 +345,7 @@ export async function obtenerSesionActiva(
         // Supabase retorna `any` sin schema generado; la columna es TEXT en DB (ver RutinaEjercicio)
         repeticiones_rutina: (ej.repeticiones as string | null) ?? '',
         series: ejSeries,
-        ultima_serie: prefillPorEjercicio[ej.ejercicio_id as string] || null,
+        ultimas_series: ultimasPorEjercicio[ej.ejercicio_id as string] ?? [],
       }
     })
 

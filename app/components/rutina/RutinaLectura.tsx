@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { DiaConEjerciciosEditables } from '@/lib/types/database'
 import { separarRangos, tieneRangosPorSerie } from '@/lib/utils/rangos-series'
+import { capitalizar } from '@/lib/utils/texto'
 
 interface RutinaLecturaProps {
   dias: DiaConEjerciciosEditables[]
@@ -68,7 +69,7 @@ export default function RutinaLectura({ dias }: RutinaLecturaProps) {
                       <span className="w-6 flex-shrink-0 text-sm font-semibold text-slate-500 tabular-nums pt-0.5">{i + 1}</span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-3">
-                          <p className="font-semibold text-slate-900 break-words first-letter:uppercase">{ej.ejercicio.nombre}</p>
+                          <p className="font-semibold text-slate-900 break-words">{capitalizar(ej.ejercicio.nombre)}</p>
                           <p className="text-sm font-semibold text-slate-700 tabular-nums flex-shrink-0">
                             {prescripcion(ej.series, ej.repeticiones)}
                           </p>

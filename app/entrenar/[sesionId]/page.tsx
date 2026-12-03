@@ -16,8 +16,10 @@ import SerieRow from '@/app/components/sesion/SerieRow'
 import TemporizadorPanel from '@/app/components/sesion/TemporizadorPanel'
 import ConfirmarFinalizarPanel from '@/app/components/sesion/ConfirmarFinalizarPanel'
 import { resumirSesion } from '@/lib/utils/resumen-sesion'
+import { progresoDeSesion } from '@/lib/utils/progreso'
 import { reproducirBeep } from '@/lib/utils/audio'
 import { formatearPrescripcion, rangoDeSerie } from '@/lib/utils/rangos-series'
+import { sugerirProgresion } from '@/lib/coach/progresion'
 import { trackEvent } from '@/lib/analytics'
 import { useTiempoTranscurrido } from '@/lib/hooks/useTiempoTranscurrido'
 import { formatearTiempo } from '@/lib/utils/tiempo'
@@ -25,9 +27,11 @@ import BandaDescanso from '@/app/components/sesion/BandaDescanso'
 import {
   estadoEjercicio,
   formatearUltimaVez,
+  textoSugerencia,
   indiceEjercicioActual,
   seriesHechas,
 } from '@/lib/utils/sesion-activa'
+import { capitalizar } from '@/lib/utils/texto'
 
 // Duración del descanso automático: la última elegida en el panel, por navegador
 const CLAVE_DESCANSO = 'gymlogic:descanso-segundos'
@@ -459,7 +463,10 @@ export default function SesionActivaPage() {
             const esActual = i === indiceActual
             const abierto = esActual || abiertos.has(ej.rutina_ejercicio_id)
             const estado = estadoEjercicio(ej)
-            const ultimaVez = formatearUltimaVez(ej.ultima_serie)
+            const ultimaVez = formatearUltimaVez(ej.ultimas_series)
+            // Peso a usar según la doble progresión, calculado con la última vez
+            const sugerencia = sugerirProgresion(ej.ultimas_series, ej.repeticiones_rutina, ej.series_rutina)
+            const consejo = textoSugerencia(sugerencia)
 
             if (!abierto) {
               return (
@@ -481,7 +488,7 @@ export default function SesionActivaPage() {
                     <span className="w-6 h-6 rounded-full border-2 border-slate-300 flex-shrink-0" aria-hidden="true" />
                   )}
                   <span className="flex-1 min-w-0 font-semibold text-slate-900 break-words">
-                    {ej.nombre}
+                    {capitalizar(ej.nombre)}
                     <span className="sr-only">{estado === 'completo' ? ', completo' : estado === 'empezado' ? ', empezado' : ''}</span>
                   </span>
                   <span className="text-sm text-slate-600 tabular-nums flex-shrink-0">
@@ -498,7 +505,7 @@ export default function SesionActivaPage() {
               <section
                 key={ej.rutina_ejercicio_id}
                 id={`ej-${ej.rutina_ejercicio_id}`}
-                aria-label={ej.nombre}
+                aria-label={capitalizar(ej.nombre)}
                 className={`scroll-mt-40 bg-white rounded-2xl p-4 shadow-sm ${
                   esActual ? 'border-2 border-neutral-900' : 'border border-slate-200'
                 }`}
@@ -510,19 +517,27 @@ export default function SesionActivaPage() {
                         Ahora · {i + 1} de {sesion.ejercicios.length}
                       </p>
                     )}
-                    <h2 className="text-lg font-bold text-slate-900 leading-snug break-words">{ej.nombre}</h2>
+                    <h2 className="text-lg font-bold text-slate-900 leading-snug break-words">{capitalizar(ej.nombre)}</h2>
                     <p className="text-sm text-slate-600 mt-0.5">
                       {ultimaVez ? `Última vez: ${ultimaVez}` : 'Primera vez con este ejercicio'}
                       {' · '}
                       {formatearPrescripcion(ej.series_rutina, ej.repeticiones_rutina)}
                     </p>
+                    {consejo && (
+                      <p className={`mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold rounded-lg px-2 py-1 ${
+                        sugerencia.accion === 'subir' ? 'bg-yellow-100 text-yellow-900' : 'bg-slate-100 text-slate-800'
+                      }`}>
+                        <span aria-hidden="true">{sugerencia.accion === 'subir' ? '↑' : '→'}</span>
+                        {consejo}
+                      </p>
+                    )}
                   </div>
                   {!esActual && (
                     <button
                       type="button"
                       onClick={() => alternarAbierto(ej.rutina_ejercicio_id)}
                       aria-expanded={true}
-                      aria-label={`Plegar ${ej.nombre}`}
+                      aria-label={`Plegar ${capitalizar(ej.nombre)}`}
                       className="w-11 h-11 -mr-2 -mt-1 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 flex-shrink-0"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -547,8 +562,7 @@ export default function SesionActivaPage() {
                       key={serie.id}
                       numSerie={serie.numero_serie}
                       serieId={serie.id}
-                      pesoPrevio={ej.ultima_serie?.peso_kg ?? null}
-                      repsPrevias={ej.ultima_serie?.repeticiones ?? null}
+                      anterior={ej.ultimas_series[serie.numero_serie - 1] ?? null}
                       rangoObjetivo={rangoDeSerie(ej.repeticiones_rutina, serie.numero_serie)}
                       pesoActual={serie.peso_kg}
                       repsActual={serie.repeticiones}
@@ -629,6 +643,7 @@ export default function SesionActivaPage() {
     <ConfirmarFinalizarPanel
       isOpen={confirmarAbierto}
       resumen={resumirSesion(sesion.ejercicios)}
+      progreso={progresoDeSesion(sesion.ejercicios)}
       duracionSegundos={tiempoTranscurrido}
       finalizando={finalizando}
       onSeguir={cerrarConfirmar}

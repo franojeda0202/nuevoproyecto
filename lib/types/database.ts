@@ -223,7 +223,9 @@ export interface EjercicioConSeries {
   series_rutina: number       // cuántas series tiene programadas en la rutina
   repeticiones_rutina: string // reps objetivo de la rutina (ej: "8-12", "10", "Al fallo")
   series: SesionSerieEditable[]
-  ultima_serie: { peso_kg: number | null; repeticiones: number | null } | null  // pre-fill
+  // Series completadas la última vez que hizo este ejercicio, en orden.
+  // Vacío si nunca lo hizo. Sirve para "Última vez" y para la sugerencia de peso.
+  ultimas_series: Array<{ peso_kg: number | null; repeticiones: number | null }>
 }
 
 // Datos completos para la pantalla de sesión activa
