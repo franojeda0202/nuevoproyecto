@@ -18,6 +18,7 @@ interface SerieRowProps {
 }
 
 import { formatearUltimaVez } from '@/lib/utils/sesion-activa'
+import { compararSerie } from '@/lib/utils/progreso'
 
 export default function SerieRow({
   numSerie,
@@ -36,6 +37,11 @@ export default function SerieRow({
   const pesoPrevio = anterior?.peso_kg ?? null
   const repsPrevias = anterior?.repeticiones ?? null
   const textoAnterior = anterior ? formatearUltimaVez([anterior]) : null
+  // Contra la vez anterior, recién al marcarla. Si bajó no se muestra nada:
+  // en definición pasa seguido y un rojo ahí desmotiva sin decir nada útil.
+  const comparacion = completada
+    ? compararSerie({ peso_kg: pesoActual, repeticiones: repsActual, completada }, anterior)
+    : null
 
   return (
     <div
@@ -99,8 +105,23 @@ export default function SerieRow({
       </div>
       {/* La vez anterior, a la vista: el placeholder solo no alcanza (se lee como vacío) */}
       {textoAnterior && (
-        <p className="pl-7 mt-1 text-sm text-slate-600 tabular-nums">
-          Antes: <span className="font-semibold text-slate-800">{textoAnterior}</span>
+        <p className="pl-7 mt-1 text-sm text-slate-600 tabular-nums flex items-center gap-2 flex-wrap">
+          <span>
+            Antes: <span className="font-semibold text-slate-800">{textoAnterior}</span>
+          </span>
+          {comparacion?.tipo === 'mejor' && (
+            <span className="font-bold text-yellow-900 bg-yellow-200 rounded-md px-1.5">
+              <span aria-hidden="true">↑ </span>
+              {comparacion.texto}
+              <span className="sr-only"> más que la vez anterior</span>
+            </span>
+          )}
+          {comparacion?.tipo === 'igual' && (
+            <span className="font-semibold text-slate-600 bg-slate-200 rounded-md px-1.5">
+              <span aria-hidden="true">=</span>
+              <span className="sr-only">Igual que la vez anterior</span>
+            </span>
+          )}
         </p>
       )}
     </div>

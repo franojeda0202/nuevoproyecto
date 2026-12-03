@@ -16,6 +16,7 @@ import SerieRow from '@/app/components/sesion/SerieRow'
 import TemporizadorPanel from '@/app/components/sesion/TemporizadorPanel'
 import ConfirmarFinalizarPanel from '@/app/components/sesion/ConfirmarFinalizarPanel'
 import { resumirSesion } from '@/lib/utils/resumen-sesion'
+import { progresoDeSesion } from '@/lib/utils/progreso'
 import { reproducirBeep } from '@/lib/utils/audio'
 import { formatearPrescripcion, rangoDeSerie } from '@/lib/utils/rangos-series'
 import { sugerirProgresion } from '@/lib/coach/progresion'
@@ -641,6 +642,7 @@ export default function SesionActivaPage() {
     <ConfirmarFinalizarPanel
       isOpen={confirmarAbierto}
       resumen={resumirSesion(sesion.ejercicios)}
+      progreso={progresoDeSesion(sesion.ejercicios)}
       duracionSegundos={tiempoTranscurrido}
       finalizando={finalizando}
       onSeguir={cerrarConfirmar}

@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from 'react'
 import { ResumenSesion, formatearDuracion } from '@/lib/utils/resumen-sesion'
+import { ProgresoSesion } from '@/lib/utils/progreso'
 
 interface ConfirmarFinalizarPanelProps {
   isOpen: boolean
   resumen: ResumenSesion
+  progreso: ProgresoSesion
   duracionSegundos: number
   finalizando: boolean
   onSeguir: () => void
@@ -20,6 +22,7 @@ const formatoKg = new Intl.NumberFormat('es-AR')
 export default function ConfirmarFinalizarPanel({
   isOpen,
   resumen,
+  progreso,
   duracionSegundos,
   finalizando,
   onSeguir,
@@ -105,6 +108,29 @@ export default function ConfirmarFinalizarPanel({
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* Contra la vez anterior: solo ejercicios que tienen con qué comparar */}
+          {progreso.comparables > 0 && (
+            <div className="bg-neutral-900 text-white rounded-2xl px-4 py-3">
+              <p className="font-bold">
+                {progreso.mejoraron.length === 0
+                  ? 'Hoy no superaste la vez pasada'
+                  : `Superaste la vez pasada en ${progreso.mejoraron.length} de ${progreso.comparables} ${progreso.comparables === 1 ? 'ejercicio' : 'ejercicios'}`}
+              </p>
+              {progreso.mejoraron.length > 0 ? (
+                <ul className="mt-1 text-sm text-neutral-300 space-y-0.5">
+                  {progreso.mejoraron.map((nombre) => (
+                    <li key={nombre}>
+                      <span className="text-yellow-400" aria-hidden="true">↑ </span>
+                      {nombre}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-sm text-neutral-300">Mantener también suma. La próxima, una rep más.</p>
+              )}
             </div>
           )}
 
